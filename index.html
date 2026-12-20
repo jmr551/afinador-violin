@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afinador de violín</title>
+<meta name="description" content="Afinador de violín que escucha por el micrófono: Sol, Re, La y Mi, con aguja en cents.">
+<meta name="theme-color" content="#ffe3ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Afinador">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffe3ee;--bg2:#efe3ff;--card:#fff;--ink:#5a2a48;--soft:#9a6a88;--pink:#ff8fb1;--pinkd:#e0628c;--mint:#5fcf9f;--mintd:#1f8a5e;--lav:#b9a3ff;--track:#f6dbe7}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(170deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.45 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+main{max-width:480px;margin:0 auto;padding:14px 16px 28px;position:relative}
+.dots{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#ffffff 2px,transparent 2.5px);background-size:28px 28px;opacity:.55;z-index:-1}
+h1{font-weight:800;font-size:22px;margin:0;text-align:center;letter-spacing:.2px}
+h1 span{color:var(--pinkd)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="dots"></div>
+<main>
+<h1>Afinador de <span>violín</span></h1>
+
+<style>
+.hero{display:flex;flex-direction:column;align-items:center;margin-top:6px}
+#mascot{width:132px;height:172px;transition:transform .25s ease-out;transform-origin:50% 80%}
+.spark{position:absolute;font-size:22px;color:var(--mint);opacity:0;transition:opacity .3s}
+.in .spark{opacity:1;animation:tw 1.2s ease-in-out infinite alternate}
+@keyframes tw{from{transform:scale(.8)}to{transform:scale(1.15)}}
+.mw{position:relative}
+.note{font-weight:800;font-size:64px;line-height:1;margin-top:2px}
+.sub{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums;min-height:22px}
+</style>
+<section class="hero" id="hero">
+  <div class="mw">
+    <span class="spark" style="left:-14px;top:22px">✦</span><span class="spark" style="right:-12px;top:6px;animation-delay:.4s">✦</span><span class="spark" style="right:-20px;top:70px;animation-delay:.8s;font-size:16px">✦</span>
+    <svg id="mascot" viewBox="0 0 200 260" aria-hidden="true">
+      <rect x="91" y="4" width="18" height="40" rx="8" fill="#c9739a"/>
+      <circle cx="100" cy="12" r="11" fill="#c9739a"/><circle cx="100" cy="12" r="5" fill="#f3b6cd"/>
+      <path d="M100 34C142 34 160 54 158 84C156 104 140 110 140 122C140 134 170 142 170 182C170 228 136 250 100 250C64 250 30 228 30 182C30 142 60 134 60 122C60 110 44 104 42 84C40 54 58 34 100 34Z" fill="#ffc3d4" stroke="#e57da2" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="89" y="30" width="22" height="104" rx="9" fill="#7c4a66"/>
+      <g stroke="#f7e3ec" stroke-width="1.6"><line x1="94" y1="30" x2="94" y2="134"/><line x1="98" y1="30" x2="98" y2="134"/><line x1="102" y1="30" x2="102" y2="134"/><line x1="106" y1="30" x2="106" y2="134"/></g>
+      <ellipse cx="66" cy="202" rx="13" ry="8" fill="#ff8fb1" opacity=".55"/><ellipse cx="134" cy="202" rx="13" ry="8" fill="#ff8fb1" opacity=".55"/>
+      <g id="eyes" fill="#5a2a48"><ellipse cx="80" cy="182" rx="6.5" ry="8"/><ellipse cx="120" cy="182" rx="6.5" ry="8"/><circle cx="82" cy="179" r="2.2" fill="#fff"/><circle cx="122" cy="179" r="2.2" fill="#fff"/></g>
+      <path id="mouth" d="M92 204L108 204" fill="none" stroke="#5a2a48" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="note" id="note">—</div>
+  <div class="sub" id="sub">Tocá una cuerda</div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:28px;box-shadow:0 10px 30px #d9789a26;padding:14px 14px 16px;margin-top:12px}
+#gauge{width:100%;height:auto;display:block}
+.cents{text-align:center;font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;margin-top:-8px}
+.cents small{font-size:15px;font-weight:600;color:var(--soft)}
+.status{margin:10px auto 0;text-align:center;font-weight:700;font-size:17px;padding:8px 16px;border-radius:999px;background:var(--track);width:fit-content;max-width:100%;transition:background .25s,color .25s}
+.status.ok{background:#d9f6ea;color:var(--mintd)}
+.status.lo,.status.hi{background:#ffe1ea;color:var(--pinkd)}
+</style>
+<section class="card" aria-live="polite">
+  <svg id="gauge" viewBox="0 0 300 172" aria-hidden="true">
+    <path d="M30 152A120 120 0 0 1 270 152" fill="none" stroke="var(--track)" stroke-width="18" stroke-linecap="round"/>
+    <path id="zone" fill="none" stroke="var(--mint)" stroke-width="18" stroke-linecap="round"/>
+    <g id="ticks"></g>
+    <text x="34" y="170" font-size="12" fill="var(--soft)" text-anchor="middle">−50</text>
+    <text x="150" y="20" font-size="12" fill="var(--soft)" text-anchor="middle">0</text>
+    <text x="266" y="170" font-size="12" fill="var(--soft)" text-anchor="middle">+50</text>
+    <g id="needle" style="transition:transform .08s linear;transform-origin:150px 152px">
+      <line x1="150" y1="152" x2="150" y2="44" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="150" cy="44" r="7" fill="var(--pink)"/>
+    </g>
+    <circle cx="150" cy="152" r="11" fill="var(--ink)"/><circle cx="150" cy="152" r="4" fill="#fff"/>
+  </svg>
+  <div class="cents" id="cents">0 <small>cents</small></div>
+  <div class="status" id="status">Esperando sonido</div>
+</section>
+
+<style>
+.strings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{min-height:58px;border-radius:18px;background:#ffffffb8;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;box-shadow:0 4px 12px #d9789a1a;transition:background .2s,transform .15s}
+.chip b{font-size:18px}
+.chip span{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.chip.det{background:#fff;box-shadow:0 0 0 3px var(--pink) inset}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip[aria-pressed=true] span{color:#f3c9db}
+.hint{text-align:center;font-size:13px;color:var(--soft);margin:6px 0 0}
+</style>
+<div class="strings" id="strings"></div>
+<p class="hint" id="hint">Automático: detecta la cuerda sola. Tocá una para fijarla.</p>
+
+<style>
+.set{display:grid;gap:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row>span{font-weight:700}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:14px;background:var(--track);font-size:22px;font-weight:800}
+.step output{min-width:78px;text-align:center;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:var(--track);border-radius:14px;padding:3px;gap:3px}
+.seg button{min-height:40px;padding:0 12px;border-radius:11px;font-size:15px;color:var(--soft);font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px #d9789a33}
+</style>
+<section class="card set" aria-label="Ajustes">
+  <div class="row"><span>La de referencia</span>
+    <div class="step"><button id="down" aria-label="Bajar La de referencia">−</button><output id="ref">440 Hz</output><button id="up" aria-label="Subir La de referencia">+</button></div></div>
+  <div class="row"><span>Afinación</span>
+    <div class="seg" id="temper"><button data-v="equal">Temperada</button><button data-v="just">Quintas justas</button></div></div>
+</section>
+
+<style>
+.start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#ffe3eecc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5}
+.start[hidden]{display:none}
+.sbox{background:#fff;border-radius:32px;padding:26px 22px;max-width:360px;text-align:center;box-shadow:0 20px 50px #d9789a40}
+.sbox h2{margin:0 0 6px;font-size:26px;line-height:1.1}
+.sbox p{margin:0 0 18px;color:var(--soft)}
+.go{width:100%;min-height:54px;border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:19px;box-shadow:0 6px 0 var(--pinkd)}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 var(--pinkd)}
+.err{color:var(--pinkd);font-weight:700;margin-top:12px;font-size:15px}
+</style>
+<div class="start" id="start">
+  <div class="sbox">
+    <h2>¡Hola! ♪</h2>
+    <p>Necesito escuchar tu violín. Cuando el teléfono pregunte, permití el micrófono.</p>
+    <button class="go" id="go">Empezar a afinar</button>
+    <div class="err" id="err" hidden></div>
+  </div>
+</div>
+</main>
+
+<script>
+{
+const STR=[["Sol","G3"],["Re","D4"],["La","A4"],["Mi","E5"]];
+const $=id=>document.getElementById(id);
+let st={ref:440,temper:"equal",lock:-1};
+try{const s=JSON.parse(localStorage.getItem("afinador-violin")||"null");if(s)st={...st,...s,lock:-1}}catch(e){}
+
+const targets=()=>{const a=st.ref;
+  if(st.temper==="equal")return[a*2**(-14/12),a*2**(-7/12),a,a*2**(7/12)];
+  const d=a*2/3;return[d*2/3,d,a,a*1.5]};
+const fmt=(f,d=1)=>f.toLocaleString("es",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// ---- gauge ticks & zone
+const C=[150,152],R=120;
+const polar=(c,r)=>{const a=(c*1.8)*Math.PI/180;return[C[0]+r*Math.sin(a),C[1]-r*Math.cos(a)]};
+let tk="";for(let c=-50;c<=50;c+=10){const[x1,y1]=polar(c,104),[x2,y2]=polar(c,c%50===0||c===0?92:97);tk+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c===0?'#5a2a48':'#e3b9cc'}" stroke-width="${c===0?3:2}" stroke-linecap="round"/>`}
+$("ticks").innerHTML=tk;
+{const[a,b]=polar(-5,R),[c,d]=polar(5,R);$("zone").setAttribute("d",`M${a} ${b}A${R} ${R} 0 0 1 ${c} ${d}`)}
+
+// ---- string chips
+$("strings").innerHTML=`<button class="chip" data-i="-1" aria-pressed="true"><b>Auto</b><span>todas</span></button>`+
+  STR.map(([n],i)=>`<button class="chip" data-i="${i}" aria-pressed="false"><b>${n}</b><span id="t${i}"></span></button>`).join("");
+const chips=[...document.querySelectorAll(".chip")];
+
+function paint(){
+  targets().forEach((f,i)=>$("t"+i).textContent=fmt(f,0)+" Hz");
+  $("ref").textContent=st.ref+" Hz";
+  $("temper").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.temper)));
+  chips.forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.i===st.lock)));
+  $("hint").textContent=st.lock<0?"Automático: detecta la cuerda sola. Tocá una para fijarla.":`Fijada en ${STR[st.lock][0]}. Tocá Auto para volver.`;
+  try{localStorage.setItem("afinador-violin",JSON.stringify({ref:st.ref,temper:st.temper}))}catch(e){}
+}
+$("strings").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){st.lock=+c.dataset.i;paint()}});
+$("up").addEventListener("click",()=>{st.ref=Math.min(450,st.ref+1);paint()});
+$("down").addEventListener("click",()=>{st.ref=Math.max(430,st.ref-1);paint()});
+$("temper").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.temper=b.dataset.v;paint()}});
+paint();
+
+// ---- mascot faces
+const M={idle:"M92 204L108 204",ok:"M86 198Q100 216 114 198",off:"M93 206A7 7 0 1 0 107 206A7 7 0 1 0 93 206",close:"M90 202Q100 210 110 202"};
+let face="";function setFace(f,tilt){if(f!==face){$("mouth").setAttribute("d",M[f]);$("mouth").setAttribute("fill",f==="off"?"#5a2a48":"none");face=f}
+  $("mascot").style.transform=`rotate(${tilt}deg)`;$("hero").classList.toggle("in",f==="ok")}
+
+// ---- pitch detection (McLeod / NSDF)
+function detect(b,sr){
+  const N=b.length;let rms=0;for(let i=0;i<N;i++)rms+=b[i]*b[i];rms=Math.sqrt(rms/N);
+  if(rms<0.006)return null;
+  const maxT=Math.min(Math.ceil(sr/150),N>>1),ns=new Float32Array(maxT+2);
+  for(let t=0;t<=maxT+1;t++){let ac=0,m=0;for(let i=0,n=N-t;i<n;i++){const x=b[i],y=b[i+t];ac+=x*y;m+=x*x+y*y}ns[t]=m>0?2*ac/m:0}
+  let t=1;while(t<maxT&&ns[t]>0)t++;
+  const peaks=[];let best=0;
+  while(t<maxT){
+    while(t<maxT&&ns[t]<=0)t++;
+    let pt=-1,pv=-1;while(t<maxT&&ns[t]>0){if(ns[t]>pv){pv=ns[t];pt=t}t++}
+    if(pt>0){peaks.push([pt,pv]);if(pv>best)best=pv}
+  }
+  if(!peaks.length||best<0.6)return null;
+  const[p]=peaks.find(([,v])=>v>=0.88*best);
+  const a=ns[p-1],c=ns[p],d=ns[p+1],den=a-2*c+d,sh=den?(a-d)/(2*den):0;
+  const f=sr/(p+sh);return f>150&&f<1500?f:null;
+}
+
+let ac,an,buf,hist=[],lastHeard=0,disp=0,wake=null;
+async function start(){
+  $("err").hidden=true;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=4096;
+    const hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=120;
+    src.connect(hp).connect(an);buf=new Float32Array(2048);
+    $("start").hidden=true;keepAwake();requestAnimationFrame(loop);
+  }catch(e){
+    const el=$("err");el.hidden=false;
+    el.textContent=!navigator.mediaDevices?"Este navegador no deja usar el micrófono. Abrí la página en Safari o Chrome.":
+      e.name==="NotAllowedError"?"El micrófono está bloqueado. Habilitalo en Ajustes › Safari › Micrófono (o en Ajustes de la app) y volvé a intentar.":
+      "No pude abrir el micrófono: "+e.message;
+  }
+}
+async function keepAwake(){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){ac?.resume();if(ac)keepAwake()}});
+$("go").addEventListener("click",start);
+
+function loop(){
+  an.getFloatTimeDomainData(buf);
+  const f=detect(buf,ac.sampleRate),now=performance.now();
+  if(f){hist.push(f);if(hist.length>7)hist.shift();lastHeard=now}
+  if(now-lastHeard>700){hist=[];idle()}
+  else if(hist.length>=3){
+    const m=[...hist].sort((a,b)=>a-b)[hist.length>>1],T=targets();
+    let i=st.lock;if(i<0){let bd=1e9;T.forEach((t,k)=>{const d=Math.abs(Math.log2(m/t));if(d<bd){bd=d;i=k}})}
+    const c=1200*Math.log2(m/T[i]);disp+=(c-disp)*0.3;show(i,m,disp);
+  }
+  requestAnimationFrame(loop);
+}
+function idle(){
+  $("note").textContent="—";$("sub").textContent="Tocá una cuerda";$("cents").innerHTML=`0 <small>cents</small>`;
+  const s=$("status");s.className="status";s.textContent="Esperando sonido";
+  $("needle").style.transform="rotate(0deg)";chips.forEach(c=>c.classList.remove("det"));setFace("idle",0);disp=0;
+}
+function show(i,f,c){
+  const r=Math.round(c),cl=Math.max(-50,Math.min(50,c));
+  $("note").textContent=STR[i][0];
+  $("sub").textContent=`${STR[i][1]} · oigo ${fmt(f)} Hz · meta ${fmt(targets()[i])} Hz`;
+  $("cents").innerHTML=`${r>0?"+":r<0?"−":""}${Math.abs(r)} <small>cents</small>`;
+  $("needle").style.transform=`rotate(${cl*1.8}deg)`;
+  const s=$("status");
+  if(Math.abs(c)<=4){s.className="status ok";s.textContent="¡Afinada! ♡";setFace("ok",0)}
+  else if(Math.abs(c)<=12){s.className="status "+(c<0?"lo":"hi");s.textContent=c<0?"Casi… tensá un poquito":"Casi… aflojá un poquito";setFace("close",cl*.25)}
+  else{s.className="status "+(c<0?"lo":"hi");s.textContent=c<0?"Está baja: tensá la cuerda":"Está alta: aflojá la cuerda";setFace("off",cl*.35)}
+  chips.forEach(ch=>ch.classList.toggle("det",+ch.dataset.i===i));
+}
+
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
